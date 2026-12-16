@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseBand project wiki</title>
+<meta name="claude:search" content="A project wiki for PulseBand, a neck-worn sensor that measures heart rate and breathing rate and sends them to a VR headset. It has a home page and one page per systems engineering section: background, team, charter, project plan with a Gantt chart, stakeholders, requirements, concept and CONOPS, Pugh matrix, system design, test plan, failure modes, real-world constraints and standards. Deep teal hero with a side-view illustration of the device, white pages with tables and a sidebar of sections.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1517);--ink:light-dark(#15191c,#e6eef0);--muted:light-dark(#4f5f63,#9fb2b6);--panel:light-dark(#eef4f4,#13232a);--line:light-dark(#9fb3b6,#4c656b);--rule:light-dark(#dbe5e6,#22363c);--deep:#0e2f34;--accent:#e5383b;--acc-ink:light-dark(#c62a2d,#ff6b6d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0}
+a{color:var(--acc-ink)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-weight:600}.stack td:empty{display:none}}
+</style>
+</head>
+<body data-view="home">
+
+<style>
+.top{position:relative;z-index:5;display:flex;align-items:center;gap:16px;justify-content:space-between;padding:12px max(5vw,16px);background:var(--deep);color:#fff}
+.top a{color:#fff;text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px Sora,sans-serif}
+.brand svg{flex:none}
+.top small{color:#a9c2c6;font-size:14px}
+@media(min-width:900px){.top{position:sticky;top:0}}
+</style>
+<header class="top">
+<a class="brand" href="#home"><svg width="30" height="20" viewBox="0 0 30 20" aria-hidden="true"><path d="M1 11h7l3-8 4 15 3-9 2 2h9" fill="none" stroke="#e5383b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>PulseBand</a>
+<small>EE 496 Project 2: System Synthesis</small>
+</header>
+
+<style>
+.hero{background:var(--deep);color:#fff;--hink:#ffffff;--hmuted:#a9c2c6;--halo:rgba(255,255,255,.06);--skin:#e9b996;--skin2:#c7926d;--strap:#3d555b;--set:#f2f5f5;--band:#1c2a2e;padding:clamp(28px,4vw,56px) max(5vw,16px) 0}
+.hero .in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(40px,6vw,64px);line-height:1.02}
+.hero .tag{font:600 clamp(19px,2.2vw,24px)/1.3 Sora,sans-serif;color:#ffd0cf;margin:14px 0 16px}
+.hero p{color:#d6e3e5;max-width:60ch;margin:0 0 22px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:rgba(255,255,255,.12);border-radius:12px;overflow:hidden;margin-bottom:clamp(28px,4vw,56px)}
+.facts div{background:var(--deep);padding:14px 16px}
+.facts b{display:block;font:700 clamp(22px,2.6vw,30px)/1.1 Sora,sans-serif;color:#fff}
+.facts span{color:#a9c2c6;font-size:14px}
+.pic{position:relative}
+.illu{display:block;width:100%;height:auto}
+.wave{display:block;width:100%;height:64px;overflow:hidden}
+.wave path{animation:slide 4s linear infinite}
+.wave .br{animation-duration:12s}
+@keyframes slide{to{transform:translateX(-200px)}}
+.wl{display:flex;justify-content:space-between;color:#a9c2c6;font-size:13px;padding:0 4px 10px}
+.wl b{color:#fff;font-weight:600}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}.pic{order:-1;max-width:480px}}
+</style>
+
+<div id="home" class="homeview">
+<section class="hero">
+<div class="in">
+<div>
+<h1>PulseBand</h1>
+<div class="tag">Heart rate and breathing, live inside your VR headset.</div>
+<p>PulseBand is a lightweight neck-worn sensor that measures a user's heart rate and breathing rate and streams both to a Meta Quest 3S over Bluetooth. Fitness, therapy and training apps can then respond to how the user is actually doing, for example by pacing a breathing exercise or flagging a resting heart rate that is out of range.</p>
+<div class="facts">
+<div><b>30–220 bpm</b><span>Heart rate range</span></div>
+<div><b>6–40 br/min</b><span>Breathing rate range</span></div>
+<div><b>≤ 50 g</b><span>Clear of the face cushion and strap</span></div>
+<div><b>≥ 3 h</b><span>Per charge; data stays on device</span></div>
+</div>
+</div>
+<div class="pic">
+<svg class="illu" viewBox="0 0 520 440" role="img" aria-label="PulseBand neck band with its sensor pad and electronics pod, sending data over Bluetooth to a Quest 3S headset">
+<defs><radialGradient id="pg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#e5383b" stop-opacity=".6"/><stop offset="1" stop-color="#e5383b" stop-opacity="0"/></radialGradient>
+<linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e1e2"/></linearGradient>
+<linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef3f3"/><stop offset="1" stop-color="#b9c7c9"/></linearGradient></defs>
+<circle cx="270" cy="230" r="196" fill="rgba(255,255,255,.06)"/>
+<ellipse cx="330" cy="214" rx="118" ry="12" fill="#000" opacity=".22"/>
+<path d="M286 104C236 100 206 120 196 150" fill="none" stroke="#3d555b" stroke-width="16" stroke-linecap="round"/>
+<path d="M440 104C470 106 486 124 488 146" fill="none" stroke="#3d555b" stroke-width="16" stroke-linecap="round"/>
+<rect x="244" y="62" width="214" height="128" rx="44" fill="url(#hs)"/>
+<rect x="262" y="70" width="178" height="22" rx="11" fill="#fff" opacity=".7"/>
+<rect x="244" y="150" width="214" height="40" rx="20" fill="#b9c7c9" opacity=".35"/>
+<rect x="276" y="98" width="22" height="62" rx="11" fill="#26363a"/><rect x="404" y="98" width="22" height="62" rx="11" fill="#26363a"/>
+<g fill="#5d7378"><circle cx="287" cy="112" r="4"/><circle cx="287" cy="129" r="4"/><circle cx="287" cy="146" r="4"/><circle cx="415" cy="112" r="4"/><circle cx="415" cy="129" r="4"/><circle cx="415" cy="146" r="4"/></g>
+<ellipse cx="240" cy="404" rx="160" ry="14" fill="#000" opacity=".22"/>
+<path d="M176.6 382.6A150 58 0 1 1 303.4 382.6" fill="none" stroke="#8fa2a5" stroke-width="22" stroke-linecap="round" transform="translate(0 4)"/>
+<path d="M176.6 382.6A150 58 0 1 1 303.4 382.6" fill="none" stroke="url(#bd)" stroke-width="18" stroke-linecap="round"/>
+<rect x="208" y="252" width="64" height="40" rx="14" fill="#c9d4d6" stroke="#8fa2a5" stroke-width="2"/>
+<rect x="228" y="266" width="24" height="7" rx="3.5" fill="#26363a"/>
+<circle cx="110" cy="359" r="40" fill="url(#pg)"/>
+<circle cx="110" cy="359" r="15" fill="#e5383b" stroke="#fff" stroke-width="3"/>
+<g fill="none" stroke="#e5383b" stroke-width="3" stroke-linecap="round">
+<path d="M226 240a20 20 0 0 1 28 0"/><path d="M216 228a34 34 0 0 1 48 0" opacity=".7"/><path d="M206 216a48 48 0 0 1 68 0" opacity=".45"/></g>
+<g font-size="15" font-weight="600" fill="#fff"><text x="372" y="46">Quest 3S</text><text x="290" y="236">Electronics pod</text><text x="24" y="420">Sensor pad</text><text x="150" y="222">BLE 5</text></g>
+<g font-size="13" fill="#a9c2c6"><text x="290" y="254">MCU, radio, battery, USB-C</text><text x="24" y="436">PPG and motion</text></g>
+</svg>
+<svg class="wave" viewBox="0 0 600 64" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 24h40l8-14 8 26 6-12h38h40l8-14 8 26 6-12h38h40l8-14 8 26 6-12h38h40l8-14 8 26 6-12h38h40l8-14 8 26 6-12h38h40l8-14 8 26 6-12h38h40l8-14 8 26 6-12h38h40l8-14 8 26 6-12h38h40l8-14 8 26 6-12h38h40l8-14 8 26 6-12h38" fill="none" stroke="#e5383b" stroke-width="2.4" stroke-linejoin="round"/>
+<path class="br" d="M0 50c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10c25 0 25-10 50-10s25 10 50 10" fill="none" stroke="#8fd3d8" stroke-width="2"/>
+</svg>
+<div class="wl"><span><b>Heart rate</b> every 1 s</span><span><b>Breathing rate</b> every 10 s</span></div>
+</div>
+</div>
+</section>
+
+<style>
+.home2{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.home2 .in{max-width:1240px;margin:auto}
+.home2 h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+.home2 > .in > p{color:var(--muted);margin:0 0 22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.card{display:grid;gap:4px;padding:16px 18px;border-radius:12px;background:var(--panel);color:var(--ink);text-decoration:none;min-height:44px;border:1px solid transparent}
+.card:hover,.card:focus-visible{border-color:var(--accent);outline:none}
+.card span{color:var(--acc-ink);font-weight:600;font-size:14px}
+.card b{font:600 18px Sora,sans-serif}
+.card small{color:var(--muted);font-size:14px}
+</style>
+<section class="home2"><div class="in">
+<h2>Project sections</h2>
+<p>Each page covers one part of the systems engineering cycle, from stakeholders to standards.</p>
+<div class="cards"><a class="card" href="#background"><span>(a)</span><b>Background</b><small>What PulseBand is and who it is for</small></a><a class="card" href="#team"><span>(b)</span><b>Team profiles</b><small>Who is on the team and which roles they hold</small></a><a class="card" href="#charter"><span>(c)</span><b>Team charter</b><small>Rules, expectations, strengths and gaps</small></a><a class="card" href="#plan"><span>(d)</span><b>Project plan</b><small>Work breakdown and the three-month Gantt chart</small></a><a class="card" href="#stakeholders"><span>(e)</span><b>Stakeholders</b><small>Who has a stake and how each is managed</small></a><a class="card" href="#requirements"><span>(f)</span><b>Requirements</b><small>L0, L1 and subsystem requirements, trade studies</small></a><a class="card" href="#concept"><span>(g)</span><b>Concept and CONOPS</b><small>The concept, its sketch and how it operates</small></a><a class="card" href="#pugh"><span>(h)</span><b>Pugh and utility</b><small>Why the neck band beat the ear clip and earbud</small></a><a class="card" href="#design"><span>(i)</span><b>System design</b><small>Parts, algorithms, power budget and software</small></a><a class="card" href="#tests"><span>(j)</span><b>Test plan</b><small>Nineteen tests covering every L1 requirement</small></a><a class="card" href="#risks"><span>(k)</span><b>Failure modes</b><small>Project risks, mitigations and triggers</small></a><a class="card" href="#constraints"><span>(l)</span><b>Real-world constraints</b><small>Environmental, ethical and safety effects</small></a><a class="card" href="#standards"><span>(m)</span><b>Standards</b><small>Fourteen standards that apply</small></a></div>
+</div></section>
+</div>
+
+<style>
+.wrap{max-width:1240px;margin:auto;padding:0 max(5vw,16px);display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px}
+.side{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 92px);overflow:auto;padding:28px 0;display:grid;gap:2px}
+.side a{display:flex;gap:8px;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;min-height:40px;align-items:center}
+.side a span{color:var(--muted);width:1.8em;flex:none}
+.side a:hover{background:var(--panel)}
+.side a[aria-current]{background:var(--panel);color:var(--acc-ink);font-weight:600}
+.side a[aria-current] span{color:var(--acc-ink)}
+body[data-view=home] .wrap{display:none}
+body:not([data-view=home]) .homeview{display:none}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}.side{position:static;display:flex;overflow-x:auto;max-height:none;padding:12px 0;border-bottom:1px solid var(--rule)}.side a{flex:none;white-space:nowrap}}
+.page{padding:32px 0 56px}
+.ph{display:flex;align-items:baseline;gap:14px;padding-bottom:18px;border-bottom:3px solid var(--accent);margin-bottom:8px}
+.ph .lt{font:700 clamp(28px,4vw,44px)/1 Sora,sans-serif;color:var(--acc-ink)}
+.ph h2{font-size:clamp(28px,4vw,44px)}
+@media(max-width:600px){.ph{display:block}.ph .lt{display:block;margin-bottom:6px}.top small{display:none}}
+.prose{max-width:960px}
+.prose > p,.prose li{max-width:72ch}
+.prose h3{font-size:22px;margin:36px 0 12px}
+.prose table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 4px}
+.prose th,.prose td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--rule)}
+.prose th{background:var(--panel);font-weight:600;border-bottom:2px solid var(--line)}
+.prose td:first-child{font-weight:600}
+.prose tr:has(strong) td{background:var(--panel)}
+.prose li{margin:4px 0}
+.prose ol ol{margin:4px 0 8px}
+.fill{background:#ffe7a3;color:#3b2c00;border-radius:4px;padding:0 6px;font-size:.9em;font-weight:600}
+.cap{color:var(--muted);font-size:14px;margin:8px 0 0}
+figure{margin:16px 0 8px}
+.logo{display:flex;align-items:center;gap:10px;font:700 24px Sora,sans-serif}
+.who{display:flex;gap:16px;align-items:center;margin:20px 0;padding:16px;border-radius:12px;background:var(--panel);max-width:640px}
+.who .av{flex:none;width:64px;height:64px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 22px Sora,sans-serif}
+.who b{display:block;font:600 20px Sora,sans-serif}.who span{color:var(--muted);font-size:15px}
+.diagram svg{width:100%;height:auto;display:block}
+.sketch{--hink:var(--ink);--hmuted:var(--muted);--halo:var(--panel);--skin:#e9b996;--skin2:#c7926d;--strap:#4b6166;--set:light-dark(#2a3a3e,#e8eeee);--band:light-dark(#1c2a2e,#9fb3b6);max-width:560px}
+.pn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:48px;max-width:960px}
+.pn a{display:grid;padding:14px 16px;border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;min-height:44px}
+.pn a small{color:var(--muted);font-weight:400;font-size:13px}
+.pn .nx{grid-column:2;text-align:end}
+.gantt figcaption{font:600 17px Sora,sans-serif;margin-bottom:10px}
+.gin{min-width:640px}
+.gr{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;min-height:28px;border-bottom:1px solid var(--rule)}
+.gr > b{font-weight:500;font-size:14px}
+.gr > b.g{font-weight:600}
+.gr.head{border-bottom:2px solid var(--line);min-height:30px}
+.track{position:relative;height:28px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px calc(96%/12.571))}
+.ticks span{position:absolute;bottom:4px;transform:translateX(-50%);font-size:13px;color:var(--muted);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.track i{position:absolute;top:8px;height:12px}
+.track .bar{border-radius:6px;background:light-dark(#cfdfe1,#2c464c);border:1.25px solid var(--line)}
+.track .gate{width:13px;height:13px;top:7px;margin-left:-6.5px;background:var(--line);transform:rotate(45deg)}
+.track .final{background:var(--accent)}
+.track em{position:absolute;top:5px;font-style:normal;font-size:13px;color:var(--muted);white-space:nowrap}
+.track em[style*=right]{text-align:right}
+footer{background:var(--deep);color:#a9c2c6;padding:28px max(5vw,16px);font-size:14px}
+footer .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer b{color:#fff;font-family:Sora,sans-serif}
+</style>
+<div class="wrap">
+<nav class="side" aria-label="Sections"><a href="#home">Home</a><a href="#background"><span>(a)</span>Background</a><a href="#team"><span>(b)</span>Team profiles</a><a href="#charter"><span>(c)</span>Team charter</a><a href="#plan"><span>(d)</span>Project plan</a><a href="#stakeholders"><span>(e)</span>Stakeholders</a><a href="#requirements"><span>(f)</span>Requirements</a><a href="#concept"><span>(g)</span>Concept and CONOPS</a><a href="#pugh"><span>(h)</span>Pugh and utility</a><a href="#design"><span>(i)</span>System design</a><a href="#tests"><span>(j)</span>Test plan</a><a href="#risks"><span>(k)</span>Failure modes</a><a href="#constraints"><span>(l)</span>Real-world constraints</a><a href="#standards"><span>(m)</span>Standards</a></nav>
+<main>
+<section class="page" id="background" hidden><header class="ph"><span class="lt">(a)</span><h2>Project Background and Introduction</h2></header><div class="prose"><p>PulseBand is a lightweight neck-worn sensor that measures a VR user's heart rate and breathing rate and streams both to a Meta Quest 3S over Bluetooth Low Energy (BLE), so the user and the VR application can react to them in real time.</p>
+<p>VR is physically and emotionally demanding. Users exercise in fitness apps, face fears in therapy apps and work under stress in training simulators, all while their face is covered and they cannot see a watch or phone. The Quest 3S has no built-in heart rate or breathing sensor. Users who want vitals today have to wear a chest strap, which Meta's native heart rate pairing supports (<a target="_blank" rel="noopener" href="https://www.engadget.com/meta-quest-health-connect-android-heart-rate-tracker-pairing-113045125.html">Engadget</a>), and no consumer option reports breathing rate inside the headset.</p>
+<p>The project covers the full systems engineering cycle for this product over a simulated three-month schedule: stakeholders, requirements, concept selection, design, test planning, risk and real-world constraints.</p>
+<h3>Use cases</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Use case</th>
+<th>User</th>
+<th>What PulseBand provides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VR fitness</td>
+<td>Home exerciser</td>
+<td>Live heart rate in the headset to stay in a target zone</td>
+</tr>
+<tr>
+<td>Breathing and relaxation apps</td>
+<td>Stressed user</td>
+<td>Breathing rate fed back to pace guided breathing exercises</td>
+</tr>
+<tr>
+<td>Exposure therapy</td>
+<td>Patient with a therapist</td>
+<td>Arousal trend (HR and BR) so the session can be paused or slowed</td>
+</tr>
+<tr>
+<td>Training simulators</td>
+<td>Pilot, first responder or surgeon trainee</td>
+<td>Stress load during high-pressure scenarios, logged for debrief</td>
+</tr>
+<tr>
+<td>Adaptive games</td>
+<td>Gamer</td>
+<td>Game difficulty or pacing that responds to the player's arousal</td>
+</tr>
+<tr>
+<td>Comfort and safety</td>
+<td>Any user</td>
+<td>A notification when resting HR or BR leaves the normal range</td>
+</tr>
+</tbody>
+</table></div>
+<p>Out of scope: medical diagnosis, skin temperature and a smartphone app. Skin temperature and a smartphone link are recorded as future work.</p></div><nav class="pn"><a href="#home"><small>Previous</small>Home</a><a class="nx" href="#team"><small>Next</small>(b) Team profiles</a></nav></section>
+<section class="page" id="team" hidden><header class="ph"><span class="lt">(b)</span><h2>Team Profiles</h2></header><div class="prose"><p>Team PulseBand is a one-person team. Ruslana Korolov holds every role on the project.</p>
+<div class="who"><div class="av" aria-hidden="true">RK</div><div><b>Ruslana Korolov</b><span>Team lead and every engineering role · Contact: <a target="_blank" rel="noopener" href="mailto:rkorol@uw.edu">rkorol@uw.edu</a></span></div></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsibilities on PulseBand</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Project manager</td>
+<td>Schedule, scope, risk register, phase-gate reviews</td>
+</tr>
+<tr>
+<td>Budget manager</td>
+<td>Bill of materials, prototype cost tracking</td>
+</tr>
+<tr>
+<td>Systems engineer</td>
+<td>Requirements, interfaces, trade studies, traceability</td>
+</tr>
+<tr>
+<td>Hardware engineer</td>
+<td>Sensor front end, power, PCB, enclosure</td>
+</tr>
+<tr>
+<td>Firmware and DSP engineer</td>
+<td>Sampling, HR and BR algorithms, BLE stack</td>
+</tr>
+<tr>
+<td>Software engineer</td>
+<td>Quest application and data display</td>
+</tr>
+<tr>
+<td>Test lead</td>
+<td>Test plan, test execution, results log</td>
+</tr>
+<tr>
+<td>Documentation lead</td>
+<td>Wiki, design records, change log</td>
+</tr>
+</tbody>
+</table></div></div><nav class="pn"><a href="#background"><small>Previous</small>(a) Background</a><a class="nx" href="#charter"><small>Next</small>(c) Team charter</a></nav></section>
+<section class="page" id="charter" hidden><header class="ph"><span class="lt">(c)</span><h2>Team Charter</h2></header><div class="prose"><h3>Team name and logo</h3><p class="logo"><svg width="54" height="36" viewBox="0 0 30 20" aria-label="PulseBand logo" role="img" style="vertical-align:middle"><path d="M1 11h7l3-8 4 15 3-9 2 2h9" fill="none" stroke="#e5383b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>PulseBand</b></p>
+<h3>Team rules</h3>
+<ol>
+<li>Work in weekly sprints. Each Monday sets the week's goals; each Friday logs what was done against the Gantt chart.</li>
+<li>Every phase ends with a gate review (requirements, design, build, verification). Work does not move to the next phase until the gate checklist passes.</li>
+<li>Every requirement has an ID, and every test traces to one.</li>
+<li>Design decisions are recorded on the wiki with the date, the options considered and the reason.</li>
+<li>A slip of more than 3 working days on a critical-path task triggers a replan the same week.</li>
+</ol>
+<h3>Member expectations</h3>
+<ul>
+<li>Keep about 10 hours a week for the project and log hours weekly.</li>
+<li>Get an outside design review at each gate.</li>
+<li>Keep all files in one shared folder with version history.</li>
+</ul>
+<h3>Areas of expertise and deficiencies</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Area</th>
+<th>Level</th>
+<th>Role on the project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analog and RF circuit design</td>
+<td>Strong</td>
+<td>Leads the sensor front end and antenna layout</td>
+</tr>
+<tr>
+<td>Digital design and embedded systems</td>
+<td>Strong</td>
+<td>Leads MCU and firmware architecture</td>
+</tr>
+<tr>
+<td>Software engineering</td>
+<td>Strong</td>
+<td>Leads the Quest app and data pipeline</td>
+</tr>
+<tr>
+<td>Biomedical signal processing (BR from PPG and IMU)</td>
+<td>Strong</td>
+<td>Leads the HR and BR algorithms</td>
+</tr>
+<tr>
+<td>Quest and Unity app development</td>
+<td>Strong</td>
+<td>Builds the Unity app and BLE plugin</td>
+</tr>
+<tr>
+<td>Mechanical and enclosure design</td>
+<td>Strong</td>
+<td>Leads band and enclosure design</td>
+</tr>
+<tr>
+<td>Regulatory and compliance</td>
+<td>Strong</td>
+<td>Leads the compliance checklist</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Role assignments</h3>
+<p>All roles are assigned to Ruslana Korolov: team lead, budget manager, systems engineer, hardware engineer, firmware and DSP engineer, software engineer, testing lead and documentation lead.</p></div><nav class="pn"><a href="#team"><small>Previous</small>(b) Team profiles</a><a class="nx" href="#plan"><small>Next</small>(d) Project plan</a></nav></section>
+<section class="page" id="plan" hidden><header class="ph"><span class="lt">(d)</span><h2>Project Plan</h2></header><div class="prose"><p>The project runs for three months, simulated as Mon Jan 4 to Fri Apr 2, 2027 (13 weeks). It is split into 7 work packages, with gate reviews at the end of weeks 3, 6, 8 and 11 and a 1-week buffer before final delivery.</p>
+<h3>Work breakdown structure</h3>
+<ol>
+<li>Project management<ol>
+<li>Team charter and profiles</li>
+<li>Project plan (WBS and Gantt chart)</li>
+<li>Weekly tracking and risk register</li>
+<li>Gate reviews 1–4</li>
+</ol>
+</li>
+<li>Requirements and concept<ol>
+<li>Stakeholder analysis</li>
+<li>L0, L1 and subsystem requirements</li>
+<li>Trade studies, Pugh matrix and utility analysis</li>
+<li>Concept, sketch and CONOPS</li>
+<li>Quest BLE technical spike</li>
+</ol>
+</li>
+<li>Hardware<ol>
+<li>Schematic and PCB design</li>
+<li>Parts ordering</li>
+<li>PCB assembly and bring-up</li>
+<li>Band and enclosure design, 3D printing</li>
+</ol>
+</li>
+<li>Firmware and algorithms<ol>
+<li>Sensor drivers and BLE services on evaluation kits</li>
+<li>HR algorithm</li>
+<li>BR fusion algorithm and signal quality</li>
+<li>Rest detection and alerts</li>
+<li>Data collection and tuning</li>
+</ol>
+</li>
+<li>Headset software<ol>
+<li>BLE client and data display</li>
+<li>Alerts and settings</li>
+<li>Guided-breathing mode</li>
+</ol>
+</li>
+<li>Integration and verification<ol>
+<li>Band and headset integration</li>
+<li>Bench and integration tests</li>
+<li>System tests T‑01 to T‑19</li>
+<li>User trial</li>
+</ol>
+</li>
+<li>Documentation and delivery<ol>
+<li>Wiki pages (a) to (m)</li>
+<li>Test results log</li>
+<li>Final presentation</li>
+</ol>
+</li>
+</ol>
+<h3>Gantt chart</h3><figure class="gantt"><figcaption>Four gate reviews and a 1-week buffer before the Apr 2 delivery</figcaption><div class="scroll"><div class="gin"><div class="gr head"><b></b><div class="track ticks"><span style="left:0.00%">Jan 4</span><span style="left:15.27%">Jan 18</span><span style="left:30.55%">Feb 1</span><span style="left:45.82%">Feb 15</span><span style="left:61.09%">Mar 1</span><span style="left:76.36%">Mar 15</span><span style="left:91.64%">Mar 29</span></div></div><div class="gr"><b>Team charter and profiles</b><div class="track"><i class="bar" style="left:0.00%;width:4.36%"></i><em style="left:5.56%">Jan 4 to Jan 8</em></div></div><div class="gr"><b>Stakeholder analysis</b><div class="track"><i class="bar" style="left:0.00%;width:4.36%"></i><em style="left:5.56%">Jan 4 to Jan 8</em></div></div><div class="gr"><b>Requirements</b><div class="track"><i class="bar" style="left:2.18%;width:14.18%"></i><em style="left:17.56%">Jan 6 to Jan 19</em></div></div><div class="gr"><b>Trade studies and Pugh</b><div class="track"><i class="bar" style="left:9.82%;width:9.82%"></i><em style="left:20.84%">Jan 13 to Jan 22</em></div></div><div class="gr"><b>Quest BLE spike</b><div class="track"><i class="bar" style="left:15.27%;width:4.36%"></i><em style="left:20.84%">Jan 18 to Jan 22</em></div></div><div class="gr"><b class="g">Gate 1: requirements review</b><div class="track"><i class="gate" style="left:19.64%"></i><em style="left:22.04%">Jan 22</em></div></div><div class="gr"><b>Order parts</b><div class="track"><i class="bar" style="left:22.91%;width:4.36%"></i><em style="left:28.47%">Jan 25 to Jan 29</em></div></div><div class="gr"><b>Schematic and PCB design</b><div class="track"><i class="bar" style="left:22.91%;width:16.36%"></i><em style="left:40.47%">Jan 25 to Feb 9</em></div></div><div class="gr"><b>Firmware on eval kits</b><div class="track"><i class="bar" style="left:22.91%;width:19.64%"></i><em style="left:43.75%">Jan 25 to Feb 12</em></div></div><div class="gr"><b>Enclosure design</b><div class="track"><i class="bar" style="left:30.55%;width:12.00%"></i><em style="left:43.75%">Feb 1 to Feb 12</em></div></div><div class="gr"><b>Quest app</b><div class="track"><i class="bar" style="left:30.55%;width:27.27%"></i><em style="left:59.02%">Feb 1 to Feb 26</em></div></div><div class="gr"><b class="g">Gate 2: design review</b><div class="track"><i class="gate" style="left:42.55%"></i><em style="left:44.95%">Feb 12</em></div></div><div class="gr"><b>Algorithm data and tuning</b><div class="track"><i class="bar" style="left:38.18%;width:27.27%"></i><em style="right:63.02%">Feb 8 to Mar 5</em></div></div><div class="gr"><b>PCB assembly and prints</b><div class="track"><i class="bar" style="left:45.82%;width:9.82%"></i><em style="left:56.84%">Feb 15 to Feb 24</em></div></div><div class="gr"><b>Integration</b><div class="track"><i class="bar" style="left:53.45%;width:4.36%"></i><em style="left:59.02%">Feb 22 to Feb 26</em></div></div><div class="gr"><b class="g">Gate 3: build review</b><div class="track"><i class="gate" style="left:57.82%"></i><em style="left:60.22%">Feb 26</em></div></div><div class="gr"><b>Bench and integration tests</b><div class="track"><i class="bar" style="left:61.09%;width:12.00%"></i><em style="right:40.11%">Mar 1 to Mar 12</em></div></div><div class="gr"><b>System tests</b><div class="track"><i class="bar" style="left:68.73%;width:12.00%"></i><em style="right:32.47%">Mar 8 to Mar 19</em></div></div><div class="gr"><b>User trial</b><div class="track"><i class="bar" style="left:76.36%;width:4.36%"></i><em style="right:24.84%">Mar 15 to Mar 19</em></div></div><div class="gr"><b class="g">Gate 4: verification review</b><div class="track"><i class="gate" style="left:80.73%"></i><em style="right:21.67%">Mar 19</em></div></div><div class="gr"><b>Schedule buffer</b><div class="track"><i class="bar" style="left:84.00%;width:4.36%"></i><em style="right:17.20%">Mar 22 to Mar 26</em></div></div><div class="gr"><b>Final wiki and presentation</b><div class="track"><i class="bar" style="left:91.64%;width:4.36%"></i><em style="right:9.56%">Mar 29 to Apr 2</em></div></div><div class="gr"><b class="g">Final delivery</b><div class="track"><i class="gate final" style="left:96.00%"></i><em style="right:6.40%">Apr 2</em></div></div></div></div><p class="cap">Project schedule, Jan 4 to Apr 2, 2027. Diamonds are gate reviews.</p></figure>
+
+<p>The critical path runs through requirements, hardware design, PCB assembly, integration and system tests. Algorithm tuning and the Quest app run in parallel with the hardware build so that a parts delay does not stop all progress.</p></div><nav class="pn"><a href="#charter"><small>Previous</small>(c) Team charter</a><a class="nx" href="#stakeholders"><small>Next</small>(e) Stakeholders</a></nav></section>
+<section class="page" id="stakeholders" hidden><header class="ph"><span class="lt">(e)</span><h2>Stakeholder Analysis</h2></header><div class="prose"><p>Eight stakeholder groups have a stake in PulseBand. The sponsor (acting as customer) and the VR users are the two whose needs set the requirements.</p>
+<h3>Stakeholders and their stakes</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stakeholder</th>
+<th>Stake in the project</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sponsor (customer)</td>
+<td>A complete, well-justified systems engineering package delivered on time</td>
+</tr>
+<tr>
+<td>Project team (Ruslana)</td>
+<td>Grade, portfolio piece, learning across hardware and software</td>
+</tr>
+<tr>
+<td>VR users</td>
+<td>Accurate vitals in the headset without discomfort or privacy risk</td>
+</tr>
+<tr>
+<td>VR app developers (fitness, therapy, training)</td>
+<td>A reliable data stream they can build features on</td>
+</tr>
+<tr>
+<td>Therapists and clinicians</td>
+<td>Trustworthy arousal trends during VR therapy sessions</td>
+</tr>
+<tr>
+<td>Meta (platform owner)</td>
+<td>Accessories that work smoothly and do not harm the Quest experience</td>
+</tr>
+<tr>
+<td>Regulators (FCC; FDA if medical claims are made)</td>
+<td>RF emissions, RF exposure and health claims within the law</td>
+</tr>
+<tr>
+<td>Component suppliers (sensor and BLE chip vendors)</td>
+<td>Design-in of their parts and future volume</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Stakeholder map</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Power \ Interest</th>
+<th>Low interest</th>
+<th>Medium interest</th>
+<th>High interest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>High power</strong></td>
+<td>Meta; Regulators</td>
+<td></td>
+<td>Sponsor; Project team</td>
+</tr>
+<tr>
+<td><strong>Medium power</strong></td>
+<td></td>
+<td></td>
+<td>VR app developers</td>
+</tr>
+<tr>
+<td><strong>Low power</strong></td>
+<td>Component suppliers</td>
+<td>Therapists and clinicians</td>
+<td>VR users</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Allegiances</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stakeholder</th>
+<th>Allegiance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sponsor</td>
+<td>Advocate</td>
+</tr>
+<tr>
+<td>Project team</td>
+<td>Advocate</td>
+</tr>
+<tr>
+<td>VR users</td>
+<td>Follower</td>
+</tr>
+<tr>
+<td>VR app developers</td>
+<td>Follower</td>
+</tr>
+<tr>
+<td>Therapists and clinicians</td>
+<td>Indifferent (skeptical of consumer accuracy)</td>
+</tr>
+<tr>
+<td>Meta</td>
+<td>Indifferent</td>
+</tr>
+<tr>
+<td>Regulators</td>
+<td>Indifferent</td>
+</tr>
+<tr>
+<td>Component suppliers</td>
+<td>Indifferent</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Stakeholder management strategy</h3>
+<p>The Power / Interest column uses the same levels as the map above.</p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Stakeholder</th>
+<th>Power / Interest</th>
+<th>Allegiance</th>
+<th>Current</th>
+<th>Target</th>
+<th>Concerns</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sponsor</td>
+<td>High / High</td>
+<td>Advocate</td>
+<td>Supportive</td>
+<td>Supportive</td>
+<td>Depth, rigor, on-time delivery</td>
+<td>Manage closely: share gate reviews; ask for feedback at each phase</td>
+</tr>
+<tr>
+<td>Project team</td>
+<td>High / High</td>
+<td>Advocate</td>
+<td>Committed</td>
+<td>Committed</td>
+<td>Workload as a team of one</td>
+<td>Manage closely: weekly plan, buffer in the schedule</td>
+</tr>
+<tr>
+<td>VR users</td>
+<td>Low / High</td>
+<td>Follower</td>
+<td>Interested</td>
+<td>Supportive</td>
+<td>Comfort, accuracy, data privacy</td>
+<td>Keep informed: comfort testing, plain-language privacy notice</td>
+</tr>
+<tr>
+<td>VR app developers</td>
+<td>Medium / High</td>
+<td>Follower</td>
+<td>Interested</td>
+<td>Supportive</td>
+<td>Easy integration, stable data format</td>
+<td>Keep informed: publish the BLE service spec and a sample app</td>
+</tr>
+<tr>
+<td>Therapists and clinicians</td>
+<td>Low / Medium</td>
+<td>Indifferent</td>
+<td>Skeptical</td>
+<td>Interested</td>
+<td>Accuracy, not a medical device</td>
+<td>Keep informed: share validation results and clear limits of use</td>
+</tr>
+<tr>
+<td>Meta</td>
+<td>High / Low</td>
+<td>Indifferent</td>
+<td>Unaware</td>
+<td>Neutral</td>
+<td>Platform policy, user experience</td>
+<td>Keep satisfied: use the standard Heart Rate Service; follow store policy</td>
+</tr>
+<tr>
+<td>Regulators</td>
+<td>High / Low</td>
+<td>Indifferent</td>
+<td>Unaware</td>
+<td>Neutral</td>
+<td>RF emissions, RF exposure, health claims</td>
+<td>Keep satisfied: wellness-only claims; FCC Part 15 path through a pre-certified module</td>
+</tr>
+<tr>
+<td>Component suppliers</td>
+<td>Low / Low</td>
+<td>Indifferent</td>
+<td>Unaware</td>
+<td>Neutral</td>
+<td>Design wins</td>
+<td>Monitor: use evaluation kits and reference designs</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="pn"><a href="#plan"><small>Previous</small>(d) Project plan</a><a class="nx" href="#requirements"><small>Next</small>(f) Requirements</a></nav></section>
+<section class="page" id="requirements" hidden><header class="ph"><span class="lt">(f)</span><h2>Requirements</h2></header><div class="prose"><p>PulseBand has 4 L0 (mission) requirements, 24 L1 (system) requirements and requirements for 6 subsystems. Each L1 requirement traces to an L0 requirement. Verification methods: T = test, A = analysis, I = inspection, D = demonstration.</p>
+<h3>L0 mission requirements</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0‑1</td>
+<td>The system shall measure the heart rate of a user wearing a VR headset.</td>
+<td>Customer objective</td>
+</tr>
+<tr>
+<td>L0‑2</td>
+<td>The system shall measure the breathing rate of a user wearing a VR headset.</td>
+<td>Customer objective</td>
+</tr>
+<tr>
+<td>L0‑3</td>
+<td>The system shall make heart rate and breathing rate available inside the Meta Quest 3S in real time.</td>
+<td>Customer objective</td>
+</tr>
+<tr>
+<td>L0‑4</td>
+<td>The system shall be wearable during VR use without degrading comfort, safety or the headset's fit.</td>
+<td>Stakeholders: VR users, Meta</td>
+</tr>
+</tbody>
+</table></div>
+<h3>L1 system requirements</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Type</th>
+<th>Traces to</th>
+<th>Verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SYS‑01</td>
+<td>The system shall measure HR from 30 to 220 beats per minute (bpm).</td>
+<td>Functional</td>
+<td>L0‑1</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑02</td>
+<td>The system shall update the HR value at least once every 10 s.</td>
+<td>Functional</td>
+<td>L0‑1</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑03</td>
+<td>HR measurement shall meet the accuracy criteria of <a target="_blank" rel="noopener" href="https://cta.tech/standards/ansicta-2065-a">ANSI/CTA-2065-A</a>.</td>
+<td>Performance</td>
+<td>L0‑1</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑04</td>
+<td>The system shall measure BR from 6 to 40 breaths per minute (br/min).</td>
+<td>Functional</td>
+<td>L0‑2</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑05</td>
+<td>The system shall update the BR value at least once every 30 s.</td>
+<td>Functional</td>
+<td>L0‑2</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑06</td>
+<td>At rest, at least 85% of BR estimates shall fall within ±3 br/min of a reference measurement.</td>
+<td>Performance</td>
+<td>L0‑2</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑07</td>
+<td>The system shall classify the user as at rest when measured body motion stays below a set activity threshold for at least 60 s.</td>
+<td>Functional</td>
+<td>L0‑1, L0‑2</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑08</td>
+<td>While the user is at rest, the system shall notify the user when HR exceeds 100 bpm or falls below 60 bpm. Both limits shall be user-adjustable.</td>
+<td>Functional</td>
+<td>L0‑1</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑09</td>
+<td>While the user is at rest, the system shall notify the user when BR exceeds 25 br/min or falls below 12 br/min.</td>
+<td>Functional</td>
+<td>L0‑2</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑10</td>
+<td>A notification shall appear in the headset within 5 s of the threshold crossing being detected.</td>
+<td>Performance</td>
+<td>L0‑3</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑11</td>
+<td>The device shall communicate with the headset over BLE version 5.0 or later.</td>
+<td>Interface</td>
+<td>L0‑3</td>
+<td>I</td>
+</tr>
+<tr>
+<td>SYS‑12</td>
+<td>The device shall expose HR through the standard Bluetooth Heart Rate Service so the Quest's built-in heart rate pairing can display it.</td>
+<td>Interface</td>
+<td>L0‑3</td>
+<td>D</td>
+</tr>
+<tr>
+<td>SYS‑13</td>
+<td>Wireless data shall be encrypted with AES-128 in CCM mode using keys from LE Secure Connections pairing.</td>
+<td>Constraint</td>
+<td>L0‑3</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑14</td>
+<td>The wireless link shall operate at a line-of-sight range of at least 10 m.</td>
+<td>Performance</td>
+<td>L0‑3</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑15</td>
+<td>The device shall be worn around the neck and put on or removed by the user without help or tools.</td>
+<td>Constraint</td>
+<td>L0‑4</td>
+<td>D</td>
+</tr>
+<tr>
+<td>SYS‑16</td>
+<td>The device mass shall not exceed 50 g.</td>
+<td>Constraint</td>
+<td>L0‑4</td>
+<td>I</td>
+</tr>
+<tr>
+<td>SYS‑17</td>
+<td>No part of the device shall lie under the headset's facial interface or head strap.</td>
+<td>Constraint</td>
+<td>L0‑4</td>
+<td>I</td>
+</tr>
+<tr>
+<td>SYS‑18</td>
+<td>The device shall run at least 3 h of continuous measurement and transmission on one charge of its rechargeable battery.</td>
+<td>Performance</td>
+<td>L0‑4</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑19</td>
+<td>Skin-contact surfaces shall not exceed 43 °C.</td>
+<td>Safety</td>
+<td>L0‑4</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑20</td>
+<td>Skin-contact materials shall pass cytotoxicity, irritation and sensitization testing per ISO 10993-1.</td>
+<td>Safety</td>
+<td>L0‑4</td>
+<td>I</td>
+</tr>
+<tr>
+<td>SYS‑21</td>
+<td>RF exposure (SAR) shall not exceed 1.6 W/kg averaged over 1 g of tissue.</td>
+<td>Safety</td>
+<td>L0‑4</td>
+<td>A</td>
+</tr>
+<tr>
+<td>SYS‑22</td>
+<td>The enclosure shall meet ingress protection IPX4 or higher per IEC 60529.</td>
+<td>Environmental</td>
+<td>L0‑4</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑23</td>
+<td>The device shall operate at ambient temperatures from 0 °C to 35 °C.</td>
+<td>Environmental</td>
+<td>L0‑4</td>
+<td>T</td>
+</tr>
+<tr>
+<td>SYS‑24</td>
+<td>Vital-sign data shall stay on the device and headset unless the user opts in to export it.</td>
+<td>Constraint</td>
+<td>Stakeholders: VR users</td>
+<td>T</td>
+</tr>
+</tbody>
+</table></div>
+<p>SYS‑06 rationale: ±3 br/min is the clinically appropriate error band used in a 2024 neck-worn PPG and accelerometer study, which reached 88.4% of estimates within that band against a gold-standard reference (<a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11437265/">Scientific Reports, 2024</a>). The 85% target sits just under that published result.</p>
+<h3>Subsystem blocks</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Subsystem</th>
+<th>Inputs</th>
+<th>Outputs</th>
+<th>Interfaces</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Sensing front end</td>
+<td>Skin blood-volume changes; neck and chest motion; ambient light</td>
+<td>Digitized PPG samples; 3-axis acceleration samples</td>
+<td>SPI to processing; 1.8 V and 3.3 V rails from power</td>
+<td>Samples PPG at 25 samples/s and acceleration at 25 Hz; cancels ambient light</td>
+</tr>
+<tr>
+<td>2. Processing</td>
+<td>PPG and acceleration samples; user settings from headset</td>
+<td>HR, BR, signal-quality index, rest flag, alerts</td>
+<td>SPI to sensing; internal to wireless</td>
+<td>Filters signals, estimates HR and BR, detects rest, applies thresholds</td>
+</tr>
+<tr>
+<td>3. Wireless link</td>
+<td>HR, BR, flags, battery level</td>
+<td>BLE packets</td>
+<td>BLE 5 to the Quest 3S</td>
+<td>Advertises, pairs with LE Secure Connections, sends notifications each second</td>
+</tr>
+<tr>
+<td>4. Power</td>
+<td>USB-C 5 V for charging; battery</td>
+<td>1.8 V and 3.3 V rails; battery level</td>
+<td>USB-C connector; rails to all blocks</td>
+<td>Charges the cell, regulates rails, reports charge level, cuts off at low voltage</td>
+</tr>
+<tr>
+<td>5. Mechanical</td>
+<td>User's neck; ambient water and sweat</td>
+<td>Sensor pad held against skin; protected electronics</td>
+<td>Skin contact; charging port</td>
+<td>Holds the sensor pad on the side of the neck; seals electronics to IPX4</td>
+</tr>
+<tr>
+<td>6. Headset software</td>
+<td>BLE packets</td>
+<td>On-screen HR and BR; alerts; settings</td>
+<td>BLE client on the Quest 3S; user's controller input</td>
+<td>Connects, displays values, raises alerts, handles reconnects</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="diagram"><div class="scroll"><svg viewBox="0 0 760 470" role="img" aria-label="Two BLE services carry vitals from the neck band to the Quest 3S" font-size="11.5" style="min-width:620px">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+<text x="24" y="30" font-size="15" font-weight="600" fill="var(--ink)">Two BLE services carry vitals from the neck band to the Quest 3S</text>
+<rect x="164" y="50" width="284" height="400" rx="10" fill="var(--panel)" stroke="var(--line)"/>
+<text x="176" y="74" font-size="13" font-weight="600" fill="var(--ink)">5. Mechanical: neck band and pod</text>
+<rect x="544" y="210" width="192" height="240" rx="10" fill="var(--panel)" stroke="var(--line)"/>
+<text x="556" y="232" font-size="13" font-weight="600" fill="var(--ink)">Meta Quest 3S</text>
+<g fill="var(--bg)" stroke="var(--line)">
+<rect x="24" y="90" width="128" height="72" rx="8"/><rect x="24" y="378" width="128" height="56" rx="8"/>
+<rect x="180" y="90" width="252" height="72" rx="8"/><rect x="180" y="186" width="252" height="72" rx="8"/>
+<rect x="180" y="282" width="252" height="80" rx="8" stroke="var(--accent)" stroke-width="2"/><rect x="180" y="378" width="252" height="56" rx="8"/>
+<rect x="560" y="250" width="160" height="64" rx="8"/><rect x="560" y="330" width="160" height="104" rx="8"/></g>
+<g fill="var(--ink)" font-size="13" font-weight="600">
+<text x="36" y="114">User's neck</text><text x="36" y="402">USB-C 5 V</text>
+<text x="192" y="114">1. Sensing front end</text><text x="192" y="210">2. Processing</text>
+<text x="192" y="306">3. Wireless link</text><text x="192" y="402">4. Power (rails to all blocks)</text>
+<text x="572" y="274">Quest HR display</text><text x="572" y="354">6. PulseBand app</text></g>
+<g fill="var(--muted)">
+<text x="36" y="130">Pulse</text><text x="36" y="146">Breathing motion</text><text x="36" y="418">Charging input</text>
+<text x="192" y="130">PPG optics, MAX86141 front end</text><text x="192" y="146">BMI270 accelerometer</text>
+<text x="192" y="226">nRF52832 Cortex-M4F CPU</text><text x="192" y="242">HR, BR fusion, rest, alerts</text>
+<text x="192" y="322">nRF52832 radio, BLE 5</text><text x="192" y="338">LE Secure Connections</text>
+<text x="192" y="418">LiPo, charger, 1.8 V and boost</text>
+<text x="572" y="290">Shows HR in any app</text>
+<text x="572" y="370">HR and BR panel</text><text x="572" y="386">Alerts and settings</text><text x="572" y="402">Guided breathing</text>
+<text x="314" y="178">SPI samples</text><text x="314" y="274">HR, BR, flags</text>
+<text x="496" y="276" text-anchor="middle">Heart Rate</text><text x="496" y="290" text-anchor="middle">Service</text>
+<text x="496" y="324" text-anchor="middle">Custom</text><text x="496" y="338" text-anchor="middle">service</text></g>
+<g fill="none" stroke="var(--line)" stroke-width="1.25" marker-end="url(#ar)">
+<path d="M152 126H180"/><path d="M152 406H180"/><path d="M306 162V186"/><path d="M306 258V282"/>
+<path d="M432 298H560"/><path d="M432 346H560"/></g></svg></div>
+<p class="cap">PulseBand block diagram: six subsystems and two BLE services.</p></figure>
+<p>HR reaches the Quest's built-in display through the standard Heart Rate Service; BR, alerts and settings go through the custom service to the PulseBand app.</p>
+<h3>Subsystem requirements</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>ID</th>
+<th>Subsystem</th>
+<th>Requirement</th>
+<th>Traces to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEN‑01</td>
+<td>Sensing</td>
+<td>The PPG channel shall sample at 25 samples/s or faster.</td>
+<td>SYS‑01, SYS‑02</td>
+</tr>
+<tr>
+<td>SEN‑02</td>
+<td>Sensing</td>
+<td>The PPG channel shall reject 100 Hz and 120 Hz light flicker enough that HR still meets SYS‑03 under indoor lighting.</td>
+<td>SYS‑03</td>
+</tr>
+<tr>
+<td>SEN‑03</td>
+<td>Sensing</td>
+<td>The accelerometer shall sample 3 axes at 25 Hz or faster with a range of ±2 g.</td>
+<td>SYS‑06, SYS‑07</td>
+</tr>
+<tr>
+<td>PRC‑01</td>
+<td>Processing</td>
+<td>HR shall be computed over a sliding window of 10 s or less and output every 1 s.</td>
+<td>SYS‑02</td>
+</tr>
+<tr>
+<td>PRC‑02</td>
+<td>Processing</td>
+<td>BR shall be computed over a 32 s window, updated every 10 s, by fusing PPG-derived and accelerometer-derived respiratory signals.</td>
+<td>SYS‑05, SYS‑06</td>
+</tr>
+<tr>
+<td>PRC‑03</td>
+<td>Processing</td>
+<td>Any HR or BR estimate whose signal-quality index is below threshold shall be reported as "no reading", never as a value.</td>
+<td>SYS‑03, SYS‑06</td>
+</tr>
+<tr>
+<td>PRC‑04</td>
+<td>Processing</td>
+<td>Rest detection shall use accelerometer activity counts over a 60 s window.</td>
+<td>SYS‑07</td>
+</tr>
+<tr>
+<td>WIR‑01</td>
+<td>Wireless</td>
+<td>HR shall be sent through the Heart Rate Service (UUID 0x180D), Heart Rate Measurement characteristic, as a notification every 1 s.</td>
+<td>SYS‑02, SYS‑12</td>
+</tr>
+<tr>
+<td>WIR‑02</td>
+<td>Wireless</td>
+<td>BR, signal quality, rest flag and alerts shall be sent through a custom GATT service as notifications every 1 s.</td>
+<td>SYS‑05, SYS‑10</td>
+</tr>
+<tr>
+<td>WIR‑03</td>
+<td>Wireless</td>
+<td>Battery level shall be exposed through the Battery Service (UUID 0x180F).</td>
+<td>SYS‑18</td>
+</tr>
+<tr>
+<td>WIR‑04</td>
+<td>Wireless</td>
+<td>The radio shall be a module with existing FCC modular approval.</td>
+<td>SYS‑21</td>
+</tr>
+<tr>
+<td>PWR‑01</td>
+<td>Power</td>
+<td>Battery capacity shall be at least twice the measured 3 h energy use (2x margin).</td>
+<td>SYS‑18</td>
+</tr>
+<tr>
+<td>PWR‑02</td>
+<td>Power</td>
+<td>The supply shall provide 1.8 V for the sensor front end and at least 3.1 V for the LED driver across the full battery voltage range.</td>
+<td>SEN‑01</td>
+</tr>
+<tr>
+<td>PWR‑03</td>
+<td>Power</td>
+<td>The charger shall stop charging outside 0 °C to 45 °C cell temperature.</td>
+<td>SYS‑19</td>
+</tr>
+<tr>
+<td>MEC‑01</td>
+<td>Mechanical</td>
+<td>Total device mass shall be 45 g or less, leaving a 5 g margin under SYS‑16.</td>
+<td>SYS‑16</td>
+</tr>
+<tr>
+<td>MEC‑02</td>
+<td>Mechanical</td>
+<td>The band shall fit the adult neck-circumference range [to be sourced from anthropometric data].</td>
+<td>SYS‑15</td>
+</tr>
+<tr>
+<td>MEC‑03</td>
+<td>Mechanical</td>
+<td>Skin-contact surfaces shall be medical-grade silicone.</td>
+<td>SYS‑20</td>
+</tr>
+<tr>
+<td>SW‑01</td>
+<td>Headset software</td>
+<td>HR and BR shall appear on screen within 1 s of each BLE notification.</td>
+<td>SYS‑10</td>
+</tr>
+<tr>
+<td>SW‑02</td>
+<td>Headset software</td>
+<td>An alert shall show a visual banner and a controller vibration.</td>
+<td>SYS‑08, SYS‑09</td>
+</tr>
+<tr>
+<td>SW‑03</td>
+<td>Headset software</td>
+<td>Loss of connection shall be shown within 5 s, and the app shall reconnect automatically.</td>
+<td>L0‑3</td>
+</tr>
+<tr>
+<td>SW‑04</td>
+<td>Headset software</td>
+<td>The app shall not store or send vitals off the headset unless the user opts in.</td>
+<td>SYS‑24</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Trade studies</h3>
+<p><strong>Breathing-rate method.</strong> PPG-derived BR needs no extra sensor, but it is noisy: one comparison found PPG-derived mean absolute errors of 5.10 and 10.66 br/min on two datasets (<a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12390036/">ECG and PPG respiration comparison study</a>). An accelerometer on the neck or chest picks up breathing motion directly but is swamped by body movement. <strong>Decision: fuse both</strong>, weighted by each signal's quality index, and report BR only at rest (SYS‑07).</p>
+<p><strong>Headset integration.</strong></p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Option</th>
+<th>HR in headset</th>
+<th>BR in headset</th>
+<th>Effort</th>
+<th>Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard Heart Rate Service only</td>
+<td>Yes, through Quest's built-in pairing</td>
+<td>No</td>
+<td>Low</td>
+<td>Low</td>
+</tr>
+<tr>
+<td>Custom GATT service and a Quest app</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>High</td>
+<td>Medium: Quest BLE app permissions</td>
+</tr>
+<tr>
+<td>Phone relay app</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>High</td>
+<td>High: extra device, latency</td>
+</tr>
+<tr>
+<td><strong>Chosen: standard Heart Rate Service plus custom service and Quest app</strong></td>
+<td>Yes, in any app</td>
+<td>Yes, in the PulseBand app</td>
+<td>Medium</td>
+<td>HR still works if the custom app is blocked</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Quest can already pair with Bluetooth heart rate monitors and show HR over any game or app, with chest straps such as the Garmin HRM-Dual and Polar H10 named as compatible (<a target="_blank" rel="noopener" href="https://www.engadget.com/meta-quest-health-connect-android-heart-rate-tracker-pairing-113045125.html">Engadget</a>). Implementing the standard service gives HR display with no custom software. Developers on Meta's forum report that app-level BLE scanning has run into permission rules (<a target="_blank" rel="noopener" href="https://communityforums.atmeta.com/discussions/dev-quest/bluetooth-scan-and-permissions-ble-and-the-companiondevicemanager/871648">Meta developer forum</a>), so this is tracked as a risk in (k).</p>
+<p>The sensing-location trade study is the Pugh matrix in section (h).</p>
+<h3>Use cases</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>ID</th>
+<th>Use case</th>
+<th>Flow</th>
+<th>Requirements exercised</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UC‑1</td>
+<td>Start a session</td>
+<td>User puts on the band, pairs it once, puts on the headset; HR and BR appear within 30 s</td>
+<td>SYS‑02, SYS‑05, SYS‑11, SYS‑15</td>
+</tr>
+<tr>
+<td>UC‑2</td>
+<td>Resting alert</td>
+<td>Seated user's HR rises above 100 bpm for the averaging window; a banner and vibration appear</td>
+<td>SYS‑07, SYS‑08, SYS‑10</td>
+</tr>
+<tr>
+<td>UC‑3</td>
+<td>VR workout</td>
+<td>User exercises; HR is shown live; rest is not detected, so no threshold alerts fire</td>
+<td>SYS‑01, SYS‑07</td>
+</tr>
+<tr>
+<td>UC‑4</td>
+<td>Poor contact</td>
+<td>Sensor pad slips; signal quality drops; display shows "no reading" and a fit hint</td>
+<td>PRC‑03, SW‑03</td>
+</tr>
+<tr>
+<td>UC‑5</td>
+<td>Low battery</td>
+<td>Battery reaches 10%; headset shows a low-battery warning</td>
+<td>WIR‑03, SYS‑18</td>
+</tr>
+</tbody>
+</table></div></div><nav class="pn"><a href="#stakeholders"><small>Previous</small>(e) Stakeholders</a><a class="nx" href="#concept"><small>Next</small>(g) Concept and CONOPS</a></nav></section>
+<section class="page" id="concept" hidden><header class="ph"><span class="lt">(g)</span><h2>Concept Description, Sketch, and CONOPS</h2></header><div class="prose"><h3>Concept</h3>
+<p>VR users have no way to see their own heart rate or breathing while their face is inside a headset, and the Meta Quest 3S has no sensor for either. Fitness, therapy and training apps that could respond to a user's arousal have no data to work with.</p>
+<p>The goal is a wearable that measures HR and BR continuously during VR use and delivers both to the headset in real time, without touching the headset's facial interface or strap.</p>
+<p>The proposed solution has three major subsystems: a neck-worn sensing band, an on-band processor and radio, and a Quest application that displays the values and raises alerts.</p>
+<p>The sensing band rests around the neck like a light collar. A soft silicone pad on the side of the neck holds a reflective PPG sensor against the skin over the carotid region, where the pulse is strong. The same pad carries an accelerometer that picks up the small rise and fall of breathing and also tells the system when the user is moving. The neck sits below the headset's strap, so the band never interferes with headset fit.</p>
+<p>The processor turns the raw signals into HR every second and BR every 10 s. It combines two independent breathing signals, one from the PPG waveform and one from motion, and trusts whichever is cleaner at the moment. When neither signal is clean, it reports "no reading" instead of guessing.</p>
+<p>The radio sends HR through the standard Bluetooth Heart Rate Service, so the Quest's built-in heart rate display works in any app. BR, signal quality, rest state and alerts go through a custom service to the PulseBand Quest app. All data is encrypted over the air and stays on the band and headset.</p>
+<h3>Sketch</h3>
+<figure class="sketch"><svg class="illu" viewBox="0 0 520 440" role="img" aria-label="Side view of a user wearing a Quest 3S headset and the PulseBand neck band">
+<defs><radialGradient id="skg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="var(--accent)" stop-opacity=".55"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient></defs>
+<circle cx="265" cy="215" r="190" fill="var(--halo)"/>
+<path d="M60 440C95 396 165 372 218 362L218 300M338 312L338 360C390 370 450 394 486 440" fill="none" stroke="var(--hmuted)" stroke-width="2" stroke-linecap="round"/>
+<path d="M218 300C196 262 182 222 186 180C192 108 244 66 304 68C366 70 404 112 408 164L424 204C427 212 421 216 413 216L412 240C412 263 396 274 371 272L340 270L338 312" fill="none" stroke="var(--hmuted)" stroke-width="2" stroke-linejoin="round"/>
+<path d="M300 84C250 74 205 104 196 160" fill="none" stroke="var(--strap)" stroke-width="16" stroke-linecap="round"/>
+<path d="M334 150C280 150 228 168 196 206" fill="none" stroke="var(--strap)" stroke-width="18" stroke-linecap="round"/>
+<rect x="190" y="178" width="34" height="52" rx="10" fill="var(--strap)"/>
+<rect x="318" y="112" width="112" height="82" rx="22" fill="var(--set)"/>
+<rect x="326" y="118" width="98" height="16" rx="8" fill="#fff" opacity=".18"/>
+<circle cx="404" cy="168" r="5" fill="var(--bg)" opacity=".6"/><circle cx="404" cy="146" r="5" fill="var(--bg)" opacity=".6"/>
+<path d="M210 332C236 352 300 356 334 336" fill="none" stroke="var(--band)" stroke-width="13" stroke-linecap="round"/>
+<rect x="188" y="314" width="34" height="44" rx="10" fill="var(--band)"/>
+<rect x="196" y="346" width="18" height="6" rx="3" fill="var(--bg)" opacity=".7"/>
+<circle cx="316" cy="342" r="34" fill="url(#skg)"/>
+<circle cx="316" cy="342" r="11" fill="var(--accent)"/>
+<g fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round">
+<path d="M344 312a26 26 0 0 1 14 -22"/><path d="M356 322a42 42 0 0 1 22 -36" opacity=".7"/><path d="M368 332a58 58 0 0 1 30 -50" opacity=".45"/></g>
+<g font-size="15" font-weight="600" fill="var(--hink)">
+<text x="436" y="104">Quest 3S</text>
+<text x="380" y="400">Sensor pad</text>
+<text x="40" y="300">Electronics pod</text>
+<text x="404" y="262">BLE 5</text></g>
+<g font-size="13" fill="var(--hmuted)">
+<text x="380" y="418">PPG and motion</text>
+<text x="40" y="318">MCU, radio, battery</text></g>
+<g stroke="var(--hmuted)" stroke-width="1"><path d="M374 388L332 354"/><path d="M150 304L186 322"/><path d="M432 98L418 112"/></g>
+</svg><p class="cap">Concept sketch: side view of a user wearing the Quest 3S, with the band around the neck, the sensor pad on the side of the neck and the electronics pod at the back.</p></figure>
+<h3>CONOPS</h3>
+<p><strong>Normal operation.</strong> The user puts on the band, then the headset. On first use, the band is paired once in the Quest's Bluetooth settings and in the PulseBand app. The band samples PPG and motion 25 times a second, sends HR every second and BR every 10 s. The app shows both in a small panel the user can pin or hide.</p>
+<p><strong>During activity.</strong> When the user is moving, for example in a fitness game, HR keeps updating but the rest flag is off. Resting thresholds are not checked, so exercise does not trigger false alerts. BR is shown only when its signal quality is high enough.</p>
+<p><strong>When a threshold is crossed.</strong> Once the user has been still for 60 s, the band checks resting HR against 60–100 bpm and resting BR against 12–25 br/min. If a value stays outside its range for the full averaging window, the band flags an alert. The app shows a banner and vibrates the controller within 5 s. The user can dismiss the alert, pause the VR content or adjust the limits.</p>
+<p><strong>When signal or link is lost.</strong> If the sensor pad slips, signal quality drops and the app shows "no reading" with a hint to adjust the band. If the BLE link drops, the app shows a disconnected icon within 5 s and reconnects automatically when the band is back in range.</p>
+<p><strong>After the session.</strong> The user removes the headset and the band and charges the band over USB-C. No vitals leave the headset unless the user chooses to export a session summary.</p></div><nav class="pn"><a href="#requirements"><small>Previous</small>(f) Requirements</a><a class="nx" href="#pugh"><small>Next</small>(h) Pugh and utility</a></nav></section>
+<section class="page" id="pugh" hidden><header class="ph"><span class="lt">(h)</span><h2>Pugh Matrix and Utility Analysis</h2></header><div class="prose"><p>The neck band (Concept C) wins both analyses: net +1 in the Pugh matrix and a weighted utility of 3.85 out of 5, ahead of the ear clip at 3.00 and the earbud at 2.80.</p>
+<h3>Concepts</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Datum: chest strap</td>
+<td>ECG chest strap with a breathing sensor; the industry reference for HR accuracy. It is worn on the chest, which fails SYS‑15, so it serves only as the comparison baseline.</td>
+</tr>
+<tr>
+<td>A: Ear clip</td>
+<td>Earlobe PPG clip with a small behind-the-ear pod holding the accelerometer, battery and radio</td>
+</tr>
+<tr>
+<td>B: Earbud</td>
+<td>In-ear PPG sensor with accelerometer, styled like a wireless earbud</td>
+</tr>
+<tr>
+<td>C: Neck band</td>
+<td>Light collar with a PPG and accelerometer pad on the side of the neck and an electronics pod at the back</td>
+</tr>
+</tbody>
+</table></div>
+<p>A pod on the headset strap was considered and dropped: any skin-contact sensor would have to sit under the strap, which SYS‑17 forbids.</p>
+<h3>Pugh matrix</h3>
+<p>Scores compare each concept with the chest-strap datum: + better, 0 same, − worse.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Datum</th>
+<th>A: Ear clip</th>
+<th>B: Earbud</th>
+<th>C: Neck band</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HR accuracy</td>
+<td>0</td>
+<td>−</td>
+<td>−</td>
+<td>−</td>
+</tr>
+<tr>
+<td>BR accuracy</td>
+<td>0</td>
+<td>−</td>
+<td>−</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Robustness to head motion</td>
+<td>0</td>
+<td>−</td>
+<td>−</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Compatibility with headset fit and audio</td>
+<td>0</td>
+<td>−</td>
+<td>−</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Comfort and ease of putting on</td>
+<td>0</td>
+<td>+</td>
+<td>+</td>
+<td>+</td>
+</tr>
+<tr>
+<td>Meets the head-or-neck placement constraint (SYS‑15)</td>
+<td>0</td>
+<td>+</td>
+<td>+</td>
+<td>+</td>
+</tr>
+<tr>
+<td>Hygiene when shared between users</td>
+<td>0</td>
+<td>0</td>
+<td>−</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Mass and size</td>
+<td>0</td>
+<td>+</td>
+<td>+</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>0</td>
+<td>0</td>
+<td>−</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>Sum of +</strong></td>
+<td>0</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong>Sum of −</strong></td>
+<td>0</td>
+<td>4</td>
+<td>6</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>Net score</strong></td>
+<td>0</td>
+<td>−1</td>
+<td>−3</td>
+<td>+1</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Utility analysis</h3>
+<p>Each concept is scored 1 (poor) to 5 (excellent) on each criterion. Weighted utility = Σ(weight × score) / 100. The chest strap is left out because it fails SYS‑15.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Weight (%)</th>
+<th>A: Ear clip</th>
+<th>B: Earbud</th>
+<th>C: Neck band</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HR accuracy</td>
+<td>20</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>BR accuracy</td>
+<td>20</td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Robustness to head motion</td>
+<td>15</td>
+<td>2</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Compatibility with headset fit and audio</td>
+<td>15</td>
+<td>3</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Comfort</td>
+<td>10</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Hygiene</td>
+<td>5</td>
+<td>4</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Mass</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>5</td>
+<td>4</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Development risk</td>
+<td>5</td>
+<td>4</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td><strong>Weighted utility (out of 5)</strong></td>
+<td>100</td>
+<td><strong>3.00</strong></td>
+<td><strong>2.80</strong></td>
+<td><strong>3.85</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Scoring rationale</h3>
+<ul>
+<li><strong>BR accuracy:</strong> only the neck band has a second, independent breathing signal (motion near the throat and upper chest) besides the PPG waveform. A 2024 neck-worn PPG and accelerometer study reached 88.4% of BR estimates within ±3 br/min of a gold-standard reference (<a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11437265/">Scientific Reports, 2024</a>).</li>
+<li><strong>Headset compatibility:</strong> the ear clip sits next to the Quest's built-in speakers and the earbud blocks the ear canal. The neck is clear of the strap and the speakers.</li>
+<li><strong>Head motion:</strong> VR involves constant head turning. Ear sensors move with every head turn; the neck pad moves less relative to the skin.</li>
+<li><strong>Mass and cost:</strong> the neck band has a larger enclosure and a flexible band, so it is heavier and costs more than the ear clip.</li>
+</ul>
+<p><strong>Sensitivity check:</strong> with all nine criteria weighted equally, the averages are C 3.67, A 3.44 and B 2.78. The neck band stays first.</p></div><nav class="pn"><a href="#concept"><small>Previous</small>(g) Concept and CONOPS</a><a class="nx" href="#design"><small>Next</small>(i) System design</a></nav></section>
+<section class="page" id="design" hidden><header class="ph"><span class="lt">(i)</span><h2>System Design</h2></header><div class="prose"><p>PulseBand is built from off-the-shelf parts: an Analog Devices MAX86141 optical front end, a Bosch BMI270 motion sensor and a Nordic nRF52832 Bluetooth chip, all on one small board. The estimated average current is 0.35 mA, so a 40 mAh cell exceeds the 3 h runtime requirement many times over.</p>
+<h3>Sensing front end</h3>
+<ul>
+<li><strong>Optical front end: <a target="_blank" rel="noopener" href="https://www.analog.com/en/products/max86141.html">MAX86141</a>.</strong> It has two optical readout channels that run at the same time, a 19-bit charge-integrating ADC and three 8-bit LED current drivers. The readout channel draws under 10 µA at 25 samples/s. Its datasheet lists more than 70 dB ambient rejection at 120 Hz (<a target="_blank" rel="noopener" href="https://datasheet.chipsmall.com/MAX86140ENP/557693.pdf">datasheet</a>), which covers SEN‑02 under indoor lighting. It runs from a 1.8 V main supply and a 3.1–5.5 V LED supply (<a target="_blank" rel="noopener" href="https://www.farnell.com/datasheets/2580845.pdf">datasheet</a>).</li>
+<li><strong>Optics:</strong> two green LEDs for the pulse signal, one infrared LED for a skin-contact check, and two photodiodes, one per readout channel. Two channels at different spacing from the LEDs give the algorithm a second view of the pulse when motion corrupts one.</li>
+<li><strong>Motion sensor: <a target="_blank" rel="noopener" href="https://www.bosch-sensortec.com/products/motion-sensors/imus/bmi270/">BMI270</a>.</strong> Only the accelerometer is used; the gyroscope stays off. In accelerometer-only low-power mode at 25 Hz it draws 10 µA (<a target="_blank" rel="noopener" href="https://www.mouser.in/en/new/bosch/bosch-sensortec-bmi270/">Mouser</a>). It sits on the same pad as the optics, so its motion signal matches the PPG artifacts it is used to cancel.</li>
+</ul>
+<h3>Processing and firmware</h3>
+<p>The <a target="_blank" rel="noopener" href="https://docs.nordicsemi.com/r/bundle/ps_nrf52832/page/nrf52832_ps.html">nRF52832</a> has a 64 MHz Arm Cortex-M4 with a floating-point unit, which is enough for on-band signal processing (<a target="_blank" rel="noopener" href="https://www.nordicsemi.com/-/media/Software-and-other-downloads/Product-Briefs/nRF52832-product-brief.pdf">product brief</a>). Firmware runs on Nordic's nRF Connect SDK.</p>
+<ol>
+<li><strong>Heart rate.</strong> Band-pass the PPG to 0.5–4 Hz (30–240 bpm). Cancel motion artifacts with an adaptive filter that uses the accelerometer as the noise reference. Find the dominant pulse frequency over a sliding 8 s window and output HR every 1 s.</li>
+<li><strong>Breathing rate.</strong> Extract three respiratory signals from the PPG: changes in pulse intensity, pulse amplitude and pulse timing (<a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/29990026/">Charlton et al., IEEE Reviews in Biomedical Engineering, 2018</a>). Extract a fourth from the accelerometer axis that best follows chest-wall motion. Band-pass all four to 0.1–0.67 Hz (6–40 br/min). Estimate each one's rate over a 32 s window, weight each by its signal-quality index and combine them.</li>
+<li><strong>Signal quality.</strong> Score each window by pulse-shape consistency, the contact check from the infrared channel and the motion level. A window below threshold produces "no reading" (PRC‑03).</li>
+<li><strong>Rest detection.</strong> Count accelerometer activity over 60 s. Below the threshold, set the rest flag and enable threshold checks.</li>
+</ol>
+<h3>Wireless link</h3>
+<ul>
+<li>A pre-certified nRF52832 module with FCC modular approval and an integrated antenna (WIR‑04). The radio draws 5.3 mA peak while transmitting at 0 dBm.</li>
+<li>GATT services: Heart Rate Service (0x180D) for HR, Battery Service (0x180F), and a custom 128-bit service for BR, signal quality, rest flag, alerts and user settings.</li>
+<li>LE Secure Connections pairing with AES-128 CCM encryption (SYS‑13).</li>
+<li>Connection interval 1 s. The device sends one notification per service each interval.</li>
+</ul>
+<h3>Power</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Load</th>
+<th>Assumption</th>
+<th>Average current (µA)</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MAX86141 readout</td>
+<td>25 samples/s</td>
+<td>10</td>
+<td>Datasheet figure (under 10 µA)</td>
+</tr>
+<tr>
+<td>PPG LEDs</td>
+<td>40 mA pulses, 117.3 µs long, 25 per second</td>
+<td>117</td>
+<td>40 mA × 117.3 µs × 25 /s</td>
+</tr>
+<tr>
+<td>BMI270 accelerometer</td>
+<td>Low-power mode, 25 Hz</td>
+<td>10</td>
+<td>Datasheet figure</td>
+</tr>
+<tr>
+<td>BLE radio</td>
+<td>One 1.5 ms event per second at about 6 mA</td>
+<td>9</td>
+<td>Estimate</td>
+</tr>
+<tr>
+<td>CPU signal processing</td>
+<td>3 mA for 5% of the time</td>
+<td>150</td>
+<td>Estimate, to be measured</td>
+</tr>
+<tr>
+<td>Regulators and sleep</td>
+<td>Quiescent currents</td>
+<td>50</td>
+<td>Estimate</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>346</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The design value is 1 mA, about 3 times the estimate, to cover what has not been measured yet. At 1 mA a 3 h session uses 3 mAh, and PWR‑01's 2x margin calls for at least 6 mAh. A 40 mAh lithium-polymer cell gives about 40 h at the design value, so the cell is sized by mass and charging convenience, not runtime.</p>
+<p>Power path: USB-C 5 V into a single-cell charger with a thermistor input (PWR‑03); a 1.8 V low-dropout regulator for the front end and processor; and a small boost converter that holds the LED supply above 3.1 V as the cell discharges (PWR‑02).</p>
+<h3>Mechanical</h3>
+<ul>
+<li>A flexible collar with a thin spring core and a medical-grade silicone overmold (MEC‑03), open at the front so it slips on from behind.</li>
+<li>The sensor pad sits on the left side of the neck; a light spring in the band keeps it pressed to the skin.</li>
+<li>The electronics pod sits at the back of the neck and holds the board, the cell and the USB-C port with a silicone cover. Gaskets on the pod seams target IPX4 (SYS‑22).</li>
+<li>Prototype enclosures are 3D-printed on campus and iterated in weeks 7–8.</li>
+</ul>
+<h3>Headset software</h3>
+<ul>
+<li>A Unity app built for Quest with an Android BLE plugin. It connects to the custom service, shows HR and BR in a small panel the user can pin, hide or move, and triggers the alert banner and controller vibration.</li>
+<li>A settings screen for threshold limits and data export (off by default).</li>
+<li><strong>Creative extension:</strong> a guided-breathing mode that paces an on-screen animation to the user's measured BR and slowly lowers it toward 6 br/min, giving users live biofeedback. Apps could also use the BLE data to adjust game intensity when the user's arousal stays high.</li>
+</ul></div><nav class="pn"><a href="#pugh"><small>Previous</small>(h) Pugh and utility</a><a class="nx" href="#tests"><small>Next</small>(j) Test plan</a></nav></section>
+<section class="page" id="tests" hidden><header class="ph"><span class="lt">(j)</span><h2>Test Plan</h2></header><div class="prose"><p>Nineteen tests verify every L1 requirement, SYS‑01 to SYS‑24. They run in four stages in weeks 9–11 of the schedule: bench tests of each subsystem, integration tests of the band with the Quest 3S, system tests against the requirements, and a short user trial.</p>
+<h3>Reference equipment</h3>
+<ul>
+<li><strong>HR reference:</strong> ECG chest strap (Polar H10) logged at the same time as PulseBand.</li>
+<li><strong>BR reference:</strong> visual breathing metronome at set rates, plus a respiratory belt where the lab has one.</li>
+<li><strong>HR range extremes:</strong> an optical PPG simulator, since a person cannot safely be held at 30 or 220 bpm.</li>
+<li><strong>Other:</strong> BLE sniffer, USB power analyzer, scale with 0.1 g resolution, thermocouple logger, thermal chamber, splash-test rig.</li>
+</ul>
+<h3>Test cases</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Test</th>
+<th>Verifies</th>
+<th>Method</th>
+<th>Pass criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T‑01 HR accuracy</td>
+<td>SYS‑03</td>
+<td>Run the ANSI/CTA-2065-A protocol (rest and activity conditions) against the ECG reference</td>
+<td>Meets the standard's accuracy criteria</td>
+</tr>
+<tr>
+<td>T‑02 HR range</td>
+<td>SYS‑01</td>
+<td>Optical PPG simulator set to 30 bpm and 220 bpm</td>
+<td>Valid HR reported at both extremes</td>
+</tr>
+<tr>
+<td>T‑03 HR update rate</td>
+<td>SYS‑02</td>
+<td>Log BLE notification timestamps for 10 min</td>
+<td>No gap longer than 10 s</td>
+</tr>
+<tr>
+<td>T‑04 BR range and accuracy</td>
+<td>SYS‑04, SYS‑06</td>
+<td>Seated paced breathing at 6, 12, 20, 30 and 40 br/min</td>
+<td>Valid readings at 6 and 40 br/min; at least 85% of estimates within ±3 br/min</td>
+</tr>
+<tr>
+<td>T‑05 BR update rate</td>
+<td>SYS‑05</td>
+<td>Log BR notification timestamps for 10 min</td>
+<td>No gap longer than 30 s</td>
+</tr>
+<tr>
+<td>T‑06 Rest detection</td>
+<td>SYS‑07</td>
+<td>Sit 3 min, play a fitness game 3 min, sit 3 min</td>
+<td>Rest flag clears during activity and sets after 60 s of stillness</td>
+</tr>
+<tr>
+<td>T‑07 Alerts</td>
+<td>SYS‑08, SYS‑09, SYS‑10</td>
+<td>Test firmware injects HR and BR values across each limit, with rest flag on and off</td>
+<td>Alert shown within 5 s only when rest flag is on</td>
+</tr>
+<tr>
+<td>T‑08 Native HR display</td>
+<td>SYS‑12</td>
+<td>Pair through the Quest's Bluetooth settings; open a third-party fitness app</td>
+<td>HR appears in the Quest's heart rate display</td>
+</tr>
+<tr>
+<td>T‑09 Link and security</td>
+<td>SYS‑11, SYS‑13</td>
+<td>Sniff the pairing and the connection</td>
+<td>BLE 5.0 or later; LE Secure Connections pairing; encrypted traffic</td>
+</tr>
+<tr>
+<td>T‑10 Range</td>
+<td>SYS‑14</td>
+<td>Stream for 5 min at 10 m line of sight</td>
+<td>Link holds; at least 99% of notifications received</td>
+</tr>
+<tr>
+<td>T‑11 Wearability</td>
+<td>SYS‑15, SYS‑16, SYS‑17</td>
+<td>Weigh the device; 5 users put it on and take it off with the headset</td>
+<td>50 g or less; no help or tools needed; nothing under facial interface or strap</td>
+</tr>
+<tr>
+<td>T‑12 Battery life</td>
+<td>SYS‑18</td>
+<td>Full charge, continuous streaming at 25 °C until cutoff; log current</td>
+<td>3 h or longer; measured current replaces the estimates in (i)</td>
+</tr>
+<tr>
+<td>T‑13 Skin-contact temperature</td>
+<td>SYS‑19</td>
+<td>Thermocouple on the sensor pad during 3 h of use at 35 °C ambient</td>
+<td>43 °C or lower throughout</td>
+</tr>
+<tr>
+<td>T‑14 Water resistance</td>
+<td>SYS‑22</td>
+<td>IPX4 splash test per IEC 60529</td>
+<td>No water inside; device works afterward</td>
+</tr>
+<tr>
+<td>T‑15 Operating temperature</td>
+<td>SYS‑23</td>
+<td>1 h at 0 °C and 1 h at 35 °C in a thermal chamber, then a functional check</td>
+<td>All functions work at both temperatures</td>
+</tr>
+<tr>
+<td>T‑16 Biocompatibility</td>
+<td>SYS‑20</td>
+<td>Review supplier ISO 10993 test reports for the silicone</td>
+<td>Cytotoxicity, irritation and sensitization all passed</td>
+</tr>
+<tr>
+<td>T‑17 RF exposure</td>
+<td>SYS‑21</td>
+<td>Review the radio module's FCC grant and RF exposure evaluation</td>
+<td>SAR at or below 1.6 W/kg, or exemption documented</td>
+</tr>
+<tr>
+<td>T‑18 Data privacy</td>
+<td>SYS‑24</td>
+<td>Monitor the headset's network traffic with export off</td>
+<td>No vital-sign data leaves the headset</td>
+</tr>
+<tr>
+<td>T‑19 Fault handling</td>
+<td>PRC‑03, SW‑03</td>
+<td>Loosen the band; switch the band off and back on</td>
+<td>"No reading" shown; disconnect shown within 5 s; automatic reconnect</td>
+</tr>
+</tbody>
+</table></div>
+<p>Results are logged on the wiki with the date, firmware version, raw data file and pass or fail. A failed test opens a fix ticket and is re-run after the fix.</p></div><nav class="pn"><a href="#design"><small>Previous</small>(i) System design</a><a class="nx" href="#risks"><small>Next</small>(k) Failure modes</a></nav></section>
+<section class="page" id="risks" hidden><header class="ph"><span class="lt">(k)</span><h2>Failure Modes and Mitigation Strategies</h2></header><div class="prose"><p>The two biggest project risks are breathing-rate accuracy and the Quest blocking app-level Bluetooth access. Each has a mitigation and a trigger for when to act.</p>
+<h3>Project failure modes</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Failure mode</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+<th>Trigger to act</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BR misses SYS‑06 accuracy</td>
+<td>High</td>
+<td>High</td>
+<td>Two independent BR sources; signal-quality gating; tune on recorded data before the full test</td>
+<td>Week 9 bench data under 75% within ±3 br/min</td>
+</tr>
+<tr>
+<td>Quest app cannot access custom BLE service (store or permission rules)</td>
+<td>Medium</td>
+<td>High</td>
+<td>HR still works through the standard Heart Rate Service; prototype app sideloaded in developer mode</td>
+<td>Spike in week 3 cannot connect</td>
+</tr>
+<tr>
+<td>Sponsor changes requirements mid-project (for example, adds skin temperature)</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Change-request log on the wiki; assess schedule and mass impact before accepting; temperature already scoped as future work</td>
+<td>Any new requirement after Gate 1 (week 3)</td>
+</tr>
+<tr>
+<td>Parts arrive late or go out of stock</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Order in week 4 with spares; use evaluation kits for early firmware work</td>
+<td>Lead time over 2 weeks</td>
+</tr>
+<tr>
+<td>Access to resources is late (lab equipment, test subjects, a Quest 3S)</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Book the lab and recruit subjects in week 6; a borrowed Quest as backup</td>
+<td>Booking not confirmed by week 7</td>
+</tr>
+<tr>
+<td>Motion artifacts make HR fail during VR exercise</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Adaptive filtering with the accelerometer; report "no reading" instead of wrong values</td>
+<td>T‑01 activity conditions fail</td>
+</tr>
+<tr>
+<td>Mass exceeds 50 g</td>
+<td>Low</td>
+<td>Medium</td>
+<td>5 g margin (MEC‑01); weigh each prototype revision</td>
+<td>Prototype over 45 g</td>
+</tr>
+<tr>
+<td>Prototype damaged during testing</td>
+<td>Low</td>
+<td>Medium</td>
+<td>Build two units</td>
+<td>Any unit failure</td>
+</tr>
+</tbody>
+</table></div>
+</div><nav class="pn"><a href="#tests"><small>Previous</small>(j) Test plan</a><a class="nx" href="#constraints"><small>Next</small>(l) Real-world constraints</a></nav></section>
+<section class="page" id="constraints" hidden><header class="ph"><span class="lt">(l)</span><h2>Real World Constraints</h2></header><div class="prose"><p>PulseBand's main real-world risks are the privacy of health data, users treating it as a medical device, and the end-of-life impact of a lithium battery. Most of them can be designed out with choices made now.</p>
+<h3>Environmental effects</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Effect</th>
+<th>Positive or negative</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lithium-polymer cell and electronics become e-waste</td>
+<td>Negative</td>
+<td>Replaceable cell; screws instead of glue in the pod; take-back program; RoHS-compliant parts</td>
+</tr>
+<tr>
+<td>Small device, low power (about 0.35 mA estimated average)</td>
+<td>Positive</td>
+<td>Small cell and less charging energy over the product's life</td>
+</tr>
+<tr>
+<td>Uses the user's existing headset instead of a new display</td>
+<td>Positive</td>
+<td>No added screen or hub to manufacture</td>
+</tr>
+<tr>
+<td>Silicone and plastics</td>
+<td>Negative</td>
+<td>Recyclable or bio-based plastics for the pod where available; durable design that lasts several years</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Ethical effects</h3>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Effect</th>
+<th>Positive or negative</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Health data could be collected, sold or leaked</td>
+<td>Negative</td>
+<td>Data stays on the band and headset by default (SYS‑24); encryption over the air (SYS‑13); export only by opt-in</td>
+</tr>
+<tr>
+<td>Apps or employers could use vitals to manipulate or judge users (for example, rating a trainee's stress)</td>
+<td>Negative</td>
+<td>User controls which apps receive data; clear consent screen; published data-use limits</td>
+</tr>
+<tr>
+<td>PPG accuracy can vary with skin tone</td>
+<td>Negative</td>
+<td>Test subjects across skin tones; report accuracy by group; tune LED current per user</td>
+</tr>
+<tr>
+<td>Users may treat readings as a diagnosis</td>
+<td>Negative</td>
+<td>Wellness-only labeling; alerts suggest rest or seeing a doctor, never a diagnosis</td>
+</tr>
+<tr>
+<td>Biofeedback can help with anxiety and fitness</td>
+<td>Positive</td>
+<td>Guided-breathing mode; therapist-friendly session summaries with consent</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Safety concerns</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Battery overheating or swelling</td>
+<td>Charger temperature cutoff (PWR‑03); protection circuit on the cell; no charging while worn</td>
+</tr>
+<tr>
+<td>Skin burns or irritation</td>
+<td>Skin contact kept at 43 °C or below (SYS‑19); ISO 10993 silicone (SYS‑20)</td>
+</tr>
+<tr>
+<td>Pressure on the neck</td>
+<td>Light spring force; open-front band that releases if pulled; no closed loop around the neck</td>
+</tr>
+<tr>
+<td>Eye safety of LEDs</td>
+<td>Low LED currents; LEDs face the skin, away from the eyes; check against IEC 62471</td>
+</tr>
+<tr>
+<td>Distraction or panic from alerts mid-game</td>
+<td>Calm alert wording; alerts only at rest; user can mute them</td>
+</tr>
+<tr>
+<td>RF exposure</td>
+<td>Low-power BLE; SAR limit (SYS‑21)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Avoiding these through design choices</h3>
+<p>Most of these concerns are avoided by decisions already in the requirements: local-first data storage, wellness-only claims, rest-gated alerts, an open-front band, a replaceable cell and testing across skin tones. Making them requirements on day one costs far less than fixing them after launch.</p>
+<h3>User concerns</h3>
+<ul>
+<li>Who can see my heart rate and breathing data?</li>
+<li>Is it accurate enough to trust, especially during exercise?</li>
+<li>Will it be uncomfortable or sweaty around my neck during a workout?</li>
+<li>Is it safe to wear something with a battery against my neck?</li>
+<li>Will it work with the apps I already use?</li>
+<li>Is it hygienic to share with family members?</li>
+</ul></div><nav class="pn"><a href="#risks"><small>Previous</small>(k) Failure modes</a><a class="nx" href="#standards"><small>Next</small>(m) Standards</a></nav></section>
+<section class="page" id="standards" hidden><header class="ph"><span class="lt">(m)</span><h2>Engineering Standards</h2></header><div class="prose"><p>Fourteen standards apply to PulseBand, covering measurement accuracy, wireless, electrical safety, battery, materials and the systems engineering process. Editions marked "confirm" were not checked against the publisher for this draft.</p>
+<div class="scroll"><table class="stack">
+<thead>
+<tr>
+<th>Standard</th>
+<th>Title or scope</th>
+<th>Where it applies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://cta.tech/standards/ansicta-2065-a">ANSI/CTA-2065-A</a> (April 2023)</td>
+<td>Physical Activity Monitoring for Heart Rate</td>
+<td>HR accuracy criteria and test protocol (SYS‑03, T‑01)</td>
+</tr>
+<tr>
+<td>ANSI/CTA-2065.1</td>
+<td>Physical Activity Monitoring for Heart Rate: Real World Analysis</td>
+<td>Optional real-world HR validation</td>
+</tr>
+<tr>
+<td>Bluetooth Core Specification 5.x (confirm)</td>
+<td>BLE radio, pairing and LE Secure Connections</td>
+<td>SYS‑11, SYS‑13</td>
+</tr>
+<tr>
+<td>Bluetooth Heart Rate Service and Battery Service (confirm)</td>
+<td>Standard GATT services</td>
+<td>SYS‑12, WIR‑01, WIR‑03</td>
+</tr>
+<tr>
+<td>FCC 47 CFR Part 15, Subpart C (confirm)</td>
+<td>Intentional radiators in the 2.4 GHz band</td>
+<td>Radio module approval (WIR‑04)</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-1/subpart-I/section-1.1310">FCC 47 CFR 1.1310</a></td>
+<td>RF exposure limits, including SAR</td>
+<td>SYS‑21</td>
+</tr>
+<tr>
+<td>IEC 62368-1 (confirm)</td>
+<td>Safety of audio/video, information and communication technology equipment</td>
+<td>Electrical and thermal safety of the device</td>
+</tr>
+<tr>
+<td>IEC 62133-2 (confirm)</td>
+<td>Safety of portable lithium cells and batteries</td>
+<td>Battery selection</td>
+</tr>
+<tr>
+<td>UN 38.3 (confirm)</td>
+<td>Transport testing of lithium batteries</td>
+<td>Shipping the product</td>
+</tr>
+<tr>
+<td>IEC 62471 (confirm)</td>
+<td>Photobiological safety of lamps and LEDs</td>
+<td>PPG LEDs</td>
+</tr>
+<tr>
+<td>ISO 10993-1</td>
+<td>Biological evaluation of medical devices</td>
+<td>Skin-contact materials (SYS‑20)</td>
+</tr>
+<tr>
+<td>IEC 60529</td>
+<td>Ingress protection (IP) codes</td>
+<td>IPX4 enclosure (SYS‑22)</td>
+</tr>
+<tr>
+<td>ISO/IEC/IEEE 29148 (confirm)</td>
+<td>Requirements engineering</td>
+<td>Writing and tracing L0, L1 and subsystem requirements</td>
+</tr>
+<tr>
+<td>ISO/IEC/IEEE 15288 (confirm)</td>
+<td>System life cycle processes</td>
+<td>Overall systems engineering process and gate reviews</td>
+</tr>
+</tbody>
+</table></div>
+<p>If PulseBand ever makes medical claims (for example, detecting arrhythmia), it would also fall under FDA medical device rules and IEC 60601-1. Keeping the product wellness-only avoids that.</p></div><nav class="pn"><a href="#constraints"><small>Previous</small>(l) Real-world constraints</a></nav></section>
+</main>
+</div>
+
+<footer><div class="in"><span><b>PulseBand</b> · EE 496 Engineering Entrepreneurial Systems and Design, Project 2</span><span>Ruslana Korolov · Autumn 2026</span></div></footer>
+
+<script>
+{
+  const label = () => {
+    for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+      let i = 0, p = c;
+      while ((p = p.previousElementSibling)) i += p.colSpan;
+      c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+    }
+  };
+  const pages = [...document.querySelectorAll('.page')];
+  const links = [...document.querySelectorAll('.side a')];
+  const show = () => {
+    const id = location.hash.slice(1);
+    const page = pages.find(p => p.id === id);
+    document.body.dataset.view = page ? 'page' : 'home';
+    pages.forEach(p => { p.hidden = p !== page; });
+    links.forEach(a => {
+      if (a.getAttribute('href') === '#' + (page ? id : 'home')) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    const cur = links.find(a => a.hasAttribute('aria-current'));
+    if (cur && innerWidth <= 900) cur.scrollIntoView({block: 'nearest', inline: 'center'});
+    document.title = page ? page.querySelector('h2').textContent + ' · PulseBand' : 'PulseBand project wiki';
+    window.scrollTo(0, 0);
+  };
+  label();
+  addEventListener('hashchange', show);
+  show();
+}
+</script>
+</body>
+</html>
